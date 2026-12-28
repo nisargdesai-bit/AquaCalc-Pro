@@ -1,5 +1,5 @@
 # AquaCalc Pro — AQUAPURE SOLUTIONS
-Version 4.1.1 · Prototype · Private, not published
+Version 4.1.1 · Prototype · Public GitHub Repository
 
 A dependency-free, mobile-first static Progressive Web App for preliminary water treatment engineering calculations. No login, server, analytics, API keys or database required. English inputs/results; Indian number and rupee formatting.
 
@@ -11,7 +11,7 @@ Extract this ZIP into a folder. For a simple preview, open `index.html` in a mod
 Open http://localhost:8000 in Chrome or Edge. The service worker caches the app after the first successful visit. Wait for caching to complete before going offline. Install using the app's Install button when offered by the browser, or the browser's install/add-to-home-screen option. On iOS, open in Safari and use Share → Add to Home Screen; availability varies by browser/OS.
 
 ## Cloudflare Pages / GitHub
-This is a static site. No build step required. For Cloudflare Pages Direct Upload, upload the ZIP (its root contains index.html) or the extracted folder. For a GitHub-backed project, commit the contents of the extracted folder at the repository root; connect that repository to Cloudflare Pages. Select no framework, leave build command empty, and use the repository root as the output directory (or place the static files in a separate public folder and use that as output). Verify index.html, manifest.webmanifest, sw.js and icons are served over HTTPS. GitHub Pages can also serve the directory as static files; relative paths are used throughout. Hosting steps and free plan limits can change. No hosting or publication has been performed.
+GitHub Repository: https://github.com/nisargdesai-bit/AquaCalc-Pro.This is a static site. No build step required. For Cloudflare Pages Direct Upload, upload the ZIP (its root contains index.html) or the extracted folder. For a GitHub-backed project, commit the contents of the extracted folder at the repository root; connect that repository to Cloudflare Pages. Select no framework, leave build command empty, and use the repository root as the output directory (or place the static files in a separate public folder and use that as output). Verify index.html, manifest.webmanifest, sw.js and icons are served over HTTPS. GitHub Pages can also serve the directory as static files; relative paths are used throughout. Hosting steps and free plan limits can change. Source code is publicly available on GitHub. Live deployment status is separate.
 
 ## Calculators (44)
 - RO (3): RO recovery and reject TDS; target feed/reject flow; membrane count and flux.
