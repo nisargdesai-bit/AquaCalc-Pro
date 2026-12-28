@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#073c4a"><meta name="description" content="AquaCalc Pro — practical water treatment engineering calculations by AQUAPURE SOLUTIONS.">
+<title>AquaCalc Pro | AQUAPURE SOLUTIONS</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css"><script defer src="membrane-data.js"></script><script defer src="vessel-data.js"></script><script defer src="calculators.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brand-logo"><img src="icons/aps-logo.webp" alt="AQUAPURE logo"></span><div><strong>AquaCalc<span> Pro</span></strong><small>AQUAPURE SOLUTIONS</small></div></div><button id="install" class="install" hidden>＋ Install app</button><button class="about-link" data-page="about" aria-label="About AquaCalc Pro">ⓘ</button></header>
+<div class="shell">
+<aside class="sidebar"><div class="side-title">WORKSPACE</div><nav id="side-nav"></nav><div class="side-help"><b>Engineering first.</b><p>Check assumptions and OEM requirements before using results for a plant design.</p><a href="https://aquapure-solutions.pages.dev/" target="_blank" rel="noopener">AQUAPURE SOLUTIONS ↗</a></div></aside>
+<main id="main" tabindex="-1"></main>
+</div>
+<nav class="bottom" aria-label="Mobile navigation"><button data-page="home"><span>⌂</span>Home</button><button data-page="all"><span>⊞</span>Calculators</button><button data-page="history"><span>◷</span>History</button><button data-page="about"><span>ⓘ</span>About</button></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<template id="home-template"><section class="hero"><div class="hero-content"><p class="eyebrow">AQUAPURE SOLUTIONS · V4.1.1</p><h1>Water treatment<br>made simpler.</h1><p>Essential tools for plant operators, engineers and water treatment professionals.</p><div class="hero-meta"><span><i></i> Offline-ready</span><span>No sign-in required</span></div></div><div class="hero-logo"><img src="icons/aps-logo.webp" alt="AQUAPURE SOLUTIONS"></div></section><button class="membrane-feature" data-page="calc/brand-flow"><span class="feature-icon">▤</span><span><strong>Membrane model calculator</strong><small>Compare catalogue ratings and estimate production from design flux.</small><span class="brand-list">Toray · Hydranautics · FilmTec · LG · Veolia</span></span><span class="feature-arrow">→</span></button><div class="section-heading"><div><h2>Calculators</h2><p>Choose a plant or calculation category.</p></div><button class="text-button" data-page="all">View all →</button></div><div class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search pump HP, UF, dosing, reject TDS…" aria-label="Search calculators"></div><div id="home-categories" class="categories"></div><section id="search-results" hidden></section><section class="recent"><div class="section-heading"><h2>Quick access</h2></div><div id="quick" class="quick-grid"></div></section></template>
+</body></html>
