@@ -1,0 +1,84 @@
+const assert=require("node:assert/strict");
+const {calculate,calcs}=require("../calculators.js");
+let checks=0;
+function test(id,inputs,expected){let c=calcs.find(c=>c.id===id);let defaults=Object.fromEntries(c.fields.map(f=>[f.id,f.value]));let r=calculate(id,{...defaults,...inputs});expected.forEach((v,i)=>assert.ok(Math.abs(r[i].value-v)<1e-7*Math.max(1,Math.abs(v)),id+" "+r[i].label+": "+r[i].value+" != "+v));checks+=expected.length}
+function invalid(id,overrides){let c=calcs.find(c=>c.id===id);assert.throws(()=>calculate(id,{...Object.fromEntries(c.fields.map(f=>[f.id,f.value])),...overrides}));checks++}
+for(let c of calcs){assert.ok(calculate(c.id,Object.fromEntries(c.fields.map(f=>[f.id,f.value]))).length);checks++}
+test("ro-balance",{feed:9000,permeate:6000,ftds:500,ptds:20},[66.6666666667,3000,1460,96]);
+test("ro-target",{p:6000,rec:60},[10000,4000]);
+test("membrane",{flow:5000,flux:20,size:50},[250,5,250,20]);
+test("vessel-size",{q:10,count:2,v:10,depth:1000,support:200,free:50,clear:100},[Math.sqrt(2/Math.PI)*1000,Math.sqrt(2/Math.PI)/.0254,1800,1800/25.4,500,6]);
+test("vessel-check",{q:Math.PI,count:1,d:2000,h:1000},[1,Math.PI*1000,60,Math.PI*1000]);
+test("media",{d:2000,depth:1000,density:1000,count:2,extra:10},[Math.PI*1000,Math.PI*1000,Math.PI*2000,Math.PI*2200]);
+test("backwash",{d:2000,rate:10,time:6,count:2},[10*Math.PI,Math.PI,2*Math.PI]);
+test("dose",{q:10,dose:5,basis:"active",active:50,stock:10,rho:1,hours:20},[100,2,1,20]);
+test("dose",{q:10,dose:5,basis:"product",active:50,stock:10,rho:1,hours:20},[50,1,.5,10]);
+test("dose-actual",{q:10,pump:1,rho:1,stock:10,active:50},[10,5,100]);
+test("resin-size",{v:20,in:300,out:0,cap:50,reserve:10},[6,120,132]);
+test("resin-cycle",{resin:200,in:300,out:0,cap:50,usable:90,q:5,salt:120},[30,6,24,25]);
+test("ion-exchange",{v:20,load:4,cap:.8,reserve:10},[80,100,110]);
+test("pipe-velocity",{q:3600*Math.PI,d:2000},[1,Math.PI*1e6,60000*Math.PI]);
+test("pipe-diameter",{q:3600*Math.PI,v:1},[2000,2000/25.4]);
+test("pipe-flow",{d:2000,v:1},[3600*Math.PI,3600000*Math.PI]);
+test("tank",{q:10,hrt:2,depth:2.5},[20,20000,8]);
+test("cost",{water:100,feed:0,power:750,chem:150,filter:100,mem:150,maint:250,reject:100,other:0},[15,1500,.015]);
+test("unit-flow",{amount:1000,from:"LPH",to:"m³/h"},[1]);
+test("unit-daily",{amount:1,from:"MLD",to:"KLD (m³/day)"},[1000]);
+test("unit-pressure",{amount:1,from:"kgf/cm²",to:"kPa"},[98.0665]);
+test("unit-length",{amount:1,from:"in",to:"mm"},[25.4]);
+test("unit-volume",{amount:1,from:"US gal",to:"L"},[3.785411784]);
+test("unit-mass",{amount:1,from:"lb",to:"g"},[453.59237]);
+for(let [id,x] of [["ro-balance",{feed:0}],["ro-balance",{permeate:9000}],["ro-balance",{ptds:501}],["ro-target",{rec:100}],["dose",{stock:0}],["dose",{active:101}],["dose",{hours:25}],["vessel-size",{count:1.5}],["media",{density:-1}],["resin-size",{out:301}],["resin-cycle",{usable:0}],["pipe-velocity",{d:0}],["unit-flow",{amount:""}],["unit-pressure",{from:"wrong"}],["tank",{depth:"Infinity"}]])invalid(id,x);
+test("brand-flow",{brand:"Toray",model:"Toray | TM720D-400",flux:18,count:8,target:5000},[5328,8,666,296,11000,11000*3.785411784/24,296]);
+test("brand-flow",{brand:"Toray",model:"Toray | TM810V",flux:15,count:10,target:1000},[1200,9,120,80,1900,1900*3.785411784/24,72]);
+test("vessel-fill",{d:2000,h:1700,support:200,free:50,count:2},[Math.PI*1000,Math.PI*2000,1000,1000/25.4,500,Math.PI*1700]);
+test("dm-resin",{v:20,cation:200,anion:200,sac:1,sba:.5,reserve:10},[88,176,264,80,80]);
+test("mixed-bed",{total:300,cation:1,anion:2},[100,200,300]);
+test("salt-qty",{resin:200,dose:120,count:3,purity:96},[25,24,75]);
+const models=require("../membrane-data.js");
+assert.equal(new Set(models.map(m=>m.id)).size,models.length);checks++;
+for(const m of models){assert.ok(m.url.startsWith("https://"));checks++;test("brand-flow",{brand:m.brand,model:m.id,flux:17,count:3,target:1000},[m.area*51,Math.ceil(1000/(17*m.area)),m.area*17,m.area*3,m.gpd,m.gpd*3.785411784/24,Math.ceil(1000/(17*m.area))*m.area]);}
+invalid("brand-flow",{brand:"Veolia",model:"Toray | TM720D-400"});
+invalid("brand-flow",{flux:0});invalid("dm-resin",{sba:0});invalid("vessel-fill",{h:200,support:200});invalid("salt-qty",{purity:101});
+const vesselData=require("../vessel-data.js");
+assert.equal(vesselData.length,23);checks++;
+assert.equal(new Set(vesselData.map(m=>m.id)).size,23);checks++;
+for(const m of vesselData){assert.ok(m.litres>0&&m.overall>0&&m.url.includes("pentair.com"));checks++}
+test("frp-select",{q:6,count:1,v:10,depth:900,support:150,free:50},[36,72,Math.sqrt(2.4/Math.PI)*1000,1500,999,6/(Math.PI*(.9144**2)/4),Math.PI*(.9144**2)/4*900,Math.PI*(.9144**2)/4*1500,4]);
+test("multi-media",{d:2000,h:1500,count:2,clear:100,free:50,gravel:200,gd:1600,sand:400,sd:1500,carbon:200,cd:500,other:0,od:1000,extra:10},[800*Math.PI,2244*Math.PI,1020*Math.PI,1200,300,300,200*Math.PI,320*Math.PI,704*Math.PI,400*Math.PI,600*Math.PI,1320*Math.PI,200*Math.PI,100*Math.PI,220*Math.PI,0,0,0]);
+const f=15000/.65;
+test("ro-staging",{brand:"Toray",model:"Toray | TM720D-400",target:15000,flux:18,recovery:65,epv:6,stages:"2",ratio:2,maxFeed:15,minConc:1},[23,24,4,f,f-15000,15000/(24*37),0,3,18,f,11250,f-11250,11250/f*100,f/3/1000,(f-11250)/3/1000,1,6,f-11250,3750,f-15000,3750/(f-11250)*100,(f-11250)/1000,(f-15000)/1000]);
+invalid("frp-select",{q:100000});
+invalid("multi-media",{h:100});invalid("multi-media",{gravel:0,sand:0,carbon:0,other:0});
+invalid("ro-staging",{maxFeed:1,minConc:2});invalid("ro-staging",{brand:"Veolia",model:"Toray | TM720D-400"});invalid("ro-staging",{epv:9});invalid("ro-staging",{recovery:100});
+for(const m of models){for(const st of ["1","2","3"]){let c=calcs.find(a=>a.id==="ro-staging"),d=Object.fromEntries(c.fields.map(f=>[f.id,f.value]));let r=calculate(c.id,{...d,brand:m.brand,model:m.id,stages:st,target:10000,ratio:3});let count=0,p=0;for(let i=7;i<r.length;i+=8){count+=r[i].value;p+=r[i+3].value;assert.ok(r[i+4].value>=0);checks++}assert.equal(count,r[2].value);assert.ok(Math.abs(p-10000)<1e-6);assert.equal(r[1].value,r[2].value*6);checks+=3;}}
+const violation=calculate("ro-staging",{...Object.fromEntries(calcs.find(c=>c.id==="ro-staging").fields.map(f=>[f.id,f.value])),maxFeed:2,minConc:1});assert.ok(violation[6].value>0);checks++;
+const g=9.80665,hp=.745699872;
+let hd=20+1.5e5/(1000*g)+(1.5**2-1)/(2*g)+8;
+test("pump-head",{},[hd,hd*1000*g/1e5,8]);
+let hydraulic=1000*g*10/3600*50/1000,shaft=hydraulic/.7,input=shaft/.9,motor=shaft*1.1;
+test("pump-power",{},[motor,motor/hp,shaft,hydraulic,input,input*20,input*20*8]);
+let vel=10/3600/(Math.PI*.05**2/4),fh=.025*50/.05*vel**2/(2*g),kh=5*vel**2/(2*g);
+test("pipe-loss",{},[fh+kh,1000*g*(fh+kh)/1e5,vel,fh,kh]);
+test("etp-load",{},[81,100,19,81]);
+test("clarifier",{},[10,Math.sqrt(40/Math.PI),30,3,1]);
+test("sludge-mass",{},[380,100,95,5]);
+test("stp-fm",{},[.08,20,250,24]);
+test("stp-svi",{},[100,30]);
+test("mbbr-media",{},[20,20000,10000,1]);
+let gross=55*50*.75,bw=55*100/60,net=gross-bw-20,avg=net/(50/60),nn=Math.ceil(10000/avg);
+test("uf-cycle",{},[nn,avg,nn*avg,nn*avg*20/1000,gross,bw,net,net/gross*100]);
+test("uf-tmp",{},[.8,5000/110,(5000/110)/.8,.2]);
+test("wsp-capacity",{},[15/.9,15,15/.9,300/.9,(15/.9-15)*20]);
+test("wsp-contact",{},[15,30,60]);
+invalid("pump-head",{lift:-100,dp:0,loss:0});
+invalid("pump-power",{pump:0});invalid("pump-power",{motor:101});
+invalid("pipe-loss",{d:0});invalid("etp-load",{cout:2000});
+invalid("clarifier",{count:1.5});invalid("sludge-mass",{cake:0});
+invalid("stp-fm",{mlvss:0});invalid("stp-svi",{sv30:1001});
+invalid("mbbr-media",{fill:101});invalid("uf-cycle",{bwflux:10000});
+invalid("uf-tmp",{reject:1.2});invalid("uf-tmp",{perm:2});invalid("wsp-capacity",{yield:101});invalid("wsp-contact",{bf:1.1});
+const v4=require("../calculators.js");
+assert.equal(v4.cats.length,12);checks++;
+for(const cat of Object.keys(v4.related)){assert.ok(v4.cats.some(c=>c.id===cat));checks++;for(const id of v4.related[cat]){assert.ok(calcs.some(c=>c.id===id),cat+" "+id);checks++}}
+console.log(calcs.length+" calculators; "+checks+" checks passed.");
